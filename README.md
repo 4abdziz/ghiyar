@@ -1,2 +1,6 @@
-# ghiyar
-Ghiyar - car maintenance log
+# غِيار — دفتر سيارتك
+
+مواعيد تغيير الزيت والصيانة والفواتير لسيارتك.
+
+- الواجهة: GitHub Pages (هذا المستودع).
+- المحرّك والبيانات: Google Apps Script، ورابطه في `config.js`.
