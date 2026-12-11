@@ -424,7 +424,7 @@ function mState(m,now){let fr=0,txt='لم يُسجَّل بعد',f1=0,f2=0,parts
   fr=Math.max(f1,f2);txt=parts.join(' · ')||'—'}return{fr,txt,due}}
 function ring(fr){const f=Math.max(0,Math.min(1,fr)),c=fr>=.9?'var(--coral)':'var(--okc)';return`<svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="${f*100} 100" transform="rotate(-90 22 22)"/></svg>`}
 function renderAlerts(){const c=car(),P=plan(c),now=P?P.now:null;
-  $('#alerts').innerHTML=c.maint.filter(m=>{if(m.mute)return false;const s=mState(m,now);if(s.fr<.97)return false;if(m.snoozeKm&&now!=null&&now<m.snoozeKm)return false;if(m.snoozeDate&&today()<m.snoozeDate)return false;return true}).map(m=>{const s=mState(m,now);return`<div class="al"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="2" stroke-linecap="round"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg></div><div><b>حان موعد ${esc(m.name)}</b><p>${s.due!=null?`الموعد عند <span class="num">${fmt(s.due)}</span> كم · `:''}${esc(s.txt)}</p></div><div class="acts"><button class="btn p" data-al="done" data-id="${esc(m.id)}">تمّ التغيير</button><button class="btn" data-al="later" data-id="${esc(m.id)}">ذكّرني لاحقاً</button><button class="btn" data-al="mute" data-id="${esc(m.id)}" style="color:var(--mute)">لا تسألني مرة أخرى</button></div></div>`}).join('')}
+  $('#alerts').innerHTML=pushCard()+c.maint.filter(m=>{if(m.mute)return false;const s=mState(m,now);if(s.fr<.97)return false;if(m.snoozeKm&&now!=null&&now<m.snoozeKm)return false;if(m.snoozeDate&&today()<m.snoozeDate)return false;return true}).map(m=>{const s=mState(m,now);return`<div class="al"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="2" stroke-linecap="round"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg></div><div><b>حان موعد ${esc(m.name)}</b><p>${s.due!=null?`الموعد عند <span class="num">${fmt(s.due)}</span> كم · `:''}${esc(s.txt)}</p></div><div class="acts"><button class="btn p" data-al="done" data-id="${esc(m.id)}">تمّ التغيير</button><button class="btn" data-al="later" data-id="${esc(m.id)}">ذكّرني لاحقاً</button><button class="btn" data-al="mute" data-id="${esc(m.id)}" style="color:var(--mute)">لا تسألني مرة أخرى</button></div></div>`}).join('')}
 const MI={'الكفرات':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/>','البطارية':'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 7V5h3v2M14 7V5h3v2M7 13h3M15.5 11.5v3M14 13h3"/>','زيت الجير':'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>','فلتر الهواء':'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/>','فلتر المكيف':'<path d="M12 2v20M4 6l16 12M20 6 4 18"/>'};
 function renderM(){renderAlerts();const c=car(),P=plan(c),now=P?P.now:null;
   const L=c.maint.map(m=>({m,s:mState(m,now),has:!!(m.lastDate||m.lastKm!=null||m.zero)})).sort((a,b)=>(b.has-a.has)||(b.s.fr-a.s.fr));
@@ -444,7 +444,7 @@ function renderStats(){const c=car(),R=recs(c),F=S.fields,el=$('#statsBody');if(
    h+=`<div class="sec"><h2>مقارنة المراكز</h2></div><div class="card ct">${Object.entries(g).map(([k,a])=>{const cn=a.filter(r=>+r.can),fl=a.filter(r=>r.filter&&+r.fprice);return`<div class="cr"><div><b>${esc(k)}</b><br><small class="mute">${a.length} ${a.length>2?'مرات':'مرة'}</small></div><div style="text-align:end;font-size:14px"><span class="num">العلبة ${cn.length?fmt(cn.reduce((s,r)=>s+ +r.can,0)/cn.length)+'﷼':'—'}</span><br><span class="num mute">السيفون ${fl.length?fmt(fl.reduce((s,r)=>s+ +r.fprice,0)/fl.length)+'﷼':'—'}</span></div></div>`}).join('')}</div>`}
   el.innerHTML=h}
 function renderPrefs(){const c=car(),F=S.fields;
-  $('#prefsBody').innerHTML=`${STANDALONE()?'':`<p class="ph">التطبيق</p><div class="grp"><div class="it"><span style="display:flex;align-items:center;gap:12px"><img src="${APPICON}" width="44" height="44" alt="" style="border-radius:12px"><span>ثبّت غِيار كتطبيق<small>أيقونته على شاشتك الرئيسية</small></span></span><button class="btn p" style="min-height:44px;padding:6px 16px" data-act="inst">تثبيت</button></div></div>`}<p class="ph">الحساب</p><div class="grp"><div class="it"><span dir="auto">${esc(WHO)}<small>بياناتك محفوظة في حسابك وتظهر على أي جهاز</small></span><button class="lnk" data-act="logout" style="color:var(--coral)">خروج</button></div></div><p class="ph">السيارة: ${esc(c.name)}</p><div class="grp">
+  $('#prefsBody').innerHTML=`${STANDALONE()?'':`<p class="ph">التطبيق</p><div class="grp"><div class="it"><span style="display:flex;align-items:center;gap:12px"><img src="${APPICON}" width="44" height="44" alt="" style="border-radius:12px"><span>ثبّت غِيار كتطبيق<small>أيقونته على شاشتك الرئيسية</small></span></span><button class="btn p" style="min-height:44px;padding:6px 16px" data-act="inst">تثبيت</button></div></div>`}<p class="ph">الإشعارات</p><div class="grp"><div class="it"><span>تنبيه موعد تغيير الزيت<small>${({on:'مفعّل على هذا الجهاز',off:'يصلك على الجوال عند حلول الموعد',install:'ثبّت البرنامج على الشاشة الرئيسية أولاً',denied:'ممنوع من إعدادات المتصفح',no:'متصفحك لا يدعمه'})[pushState()]}</small></span>${pushState()==='on'?'<button class="lnk" data-act="pushoff" style="color:var(--mute)">إيقاف</button>':pushState()==='no'||pushState()==='denied'?'':'<button class="btn p" style="min-height:40px;padding:6px 16px" data-act="pushon">تفعيل</button>'}</div></div><p class="ph">الحساب</p><div class="grp"><div class="it"><span dir="auto">${esc(WHO)}<small>بياناتك محفوظة في حسابك وتظهر على أي جهاز</small></span><button class="lnk" data-act="logout" style="color:var(--coral)">خروج</button></div></div><p class="ph">السيارة: ${esc(c.name)}</p><div class="grp">
    <div class="it"><label for="pN">الاسم</label><input class="fi" id="pN" value="${esc(c.name)}" style="width:160px;text-align:start"></div>
    ${Object.entries(OT).map(([k,o])=>`<div class="it"><label>زيت ${o.n}<small>كل كم كيلو، أو كل كم شهر</small></label><span style="display:flex;gap:6px"><input class="fi num" style="width:92px" data-ivk="${k}" inputmode="numeric" value="${ivOf(c,k).km}"><input class="fi num" style="width:56px" data-ivm="${k}" inputmode="numeric" value="${ivOf(c,k).mo}"></span></div>`).join('')}
    <div class="it"><label for="pR">تغيير السيفون</label><select class="fi" id="pR"><option value="alt">مرة مع ومرة بدون</option><option value="always">كل مرة</option><option value="manual">أحدده بنفسي</option></select></div>
@@ -673,6 +673,27 @@ function impSheet(){sheet(`<h3>إضافة سجلات سابقة</h3><p class="mu
     sel.forEach(r=>{['brand','visc','center'].forEach(k=>r[k]&&!S.opts[k].includes(r[k])&&S.opts[k].push(r[k]));r.otype=guessOT(r.brand,r.visc);S.recs.push(r)});
     save();shut();render();toast('أُضيف '+sel.length+' من السجلات السابقة')}}}
 
+/* ---------- إشعار موعد الزيت (Web Push) ---------- */
+let PUSHKEY=null,PUSHON=false;
+const PUSHOK=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const swReg=()=>PUSHOK()?navigator.serviceWorker.register('sw.js').catch(()=>null):Promise.resolve(null);
+function kSet(){if(!('caches'in window))return;caches.open('ghiyar-k').then(c=>TK?c.put('k',new Response(JSON.stringify({t:TK,gas:GAS}))):c.delete('k')).catch(()=>{})}
+function pushState(){if(IOS&&!STANDALONE())return'install';if(!PUSHOK())return'no';if(Notification.permission==='denied')return'denied';return PUSHON?'on':'off'}
+async function pushSync(){try{const r=await swReg();if(!r)return;const s=await r.pushManager.getSubscription();PUSHON=!!(s&&Notification.permission==='granted');if(PUSHON&&TK)api('pushSub',{sub:s.toJSON()}).catch(()=>{})}catch(e){}if(!W&&(view==='prefs'||view==='home'))render()}
+const u8=b=>{const s=atob(b.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-b.length%4)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+async function pushOn(){const st=pushState();if(st==='install'){instSheet(false);return}if(st==='no'){toast('متصفحك لا يدعم الإشعارات');return}
+  if(st==='denied'){toast('الإشعارات ممنوعة لهذا الموقع، اسمح بها من إعدادات المتصفح');return}
+  try{const p=await Notification.requestPermission();if(p!=='granted'){toast('لم تُفعَّل الإشعارات');render();return}
+    if(!PUSHKEY){const j=await fetch(GAS).then(r=>r.json());PUSHKEY=j.push}
+    const r=await swReg();await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
+    if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(PUSHKEY)});
+    const j=await api('pushSub',{sub:s.toJSON()});if(j.ok===false)throw j;kSet();PUSHON=true;try{localStorage.removeItem('ghiyar-push-ask')}catch(e){}
+    toast('سيصلك إشعار عند حلول موعد تغيير الزيت');render()}
+  catch(e){toast('تعذّر تفعيل الإشعارات، حاول مرة أخرى')}}
+async function pushOff(){try{const r=await swReg(),s=r&&await r.pushManager.getSubscription();if(s){api('pushOff',{endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}}catch(e){}PUSHON=false;render();toast('أوقفت إشعارات موعد الزيت')}
+function pushCard(){const st=pushState();if(st==='on'||st==='no'||st==='denied'||!recs(car()).length)return'';let t=0;try{t=+localStorage.getItem('ghiyar-push-ask')||0}catch(e){}if(Date.now()<t)return'';
+  return`<div class="al" style="border-color:var(--line);background:var(--sf)"><div class="ico" style="background:var(--sf2)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--brand,#5a3622)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><div><b>نبّهني عند موعد تغيير الزيت</b><p>${st==='install'?'ثبّت غِيار على شاشتك الرئيسية أولاً، ثم فعّل الإشعار منه.':'يصلك إشعار على جوالك حين تبلغ المدة أو المسافة المعتادة، ولا يصلك إن غيّرت الزيت قبلها.'}</p></div><div class="acts"><button class="btn p" data-act="pushon">${st==='install'?'طريقة التثبيت':'تفعيل'}</button><button class="btn" data-act="pushlater">لاحقاً</button></div></div>`}
+
 /* ---------- global events ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-act],[data-car],[data-edit],[data-del],[data-me],[data-odel],[data-al]');if(!t||t.closest('#wiz'))return;const d=t.dataset;
   if(d.go){sub=d.sub||'';go(d.go);if(sub)renderPrefs()}
@@ -694,6 +715,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-
    case'logout':signOut();break;
    case'inst':instSheet(false);break;
    case'notes':impSheet();break;
+   case'pushon':pushOn();break;
+   case'pushoff':pushOff();break;
+   case'pushlater':try{localStorage.setItem('ghiyar-push-ask',String(Date.now()+14*864e5))}catch(e){}render();break;
    case'rs':sheet(`<h3>استعادة نسخة</h3><p class="mute" style="margin:0">الصق نص النسخة الاحتياطية. ستحل محل بياناتك الحالية.</p><textarea class="inp" id="lT" rows="5" style="margin:12px 0"></textarea><div class="acts"><button class="btn p" id="lG">استعادة</button><button class="btn" data-x>إلغاء</button></div>`);$('#lG').onclick=()=>{try{const o=JSON.parse($('#lT').value);if(!o.cars||!o.recs)throw 0;const old=S;S=mig(o);save();shut();render();toast('تمت الاستعادة','تراجع',()=>{S=old;save();render()})}catch(x){toast('النص غير صحيح')}};break}});
 document.addEventListener('change',e=>{const t=e.target;if(t.closest('#wiz'))return;const c=car();
   if(t.dataset.ivk){c.iv[t.dataset.ivk]=N(t.value)||OT[t.dataset.ivk].km;save();render();return}
@@ -718,14 +742,14 @@ $('#auth').addEventListener('submit',async e=>{e.preventDefault();const A=$('#ac
    else if(st==='phone'){const phone=$('#aP').value,pin=String(N($('#aN').value)??'');if(o.create&&$('#aN2').value!==$('#aN').value){X.textContent='الرقمان غير متطابقين';B.disabled=false;return}
     const j=await api('phone',{phone,pin,create:!!o.create});if(j.ok===false){if(j.err==='phone_new'){authView('phone',{phone,create:true});return}X.textContent=AERR[j.err]||'تعذّر الدخول';B.disabled=false;return}signedIn(j.t,j.who)}}
   catch(x){X.textContent='تعذّر الاتصال، تأكد من الإنترنت';B.disabled=false}});
-function signedIn(t,who){TK=t;WHO=who;try{localStorage.setItem(AK,JSON.stringify({t,who}))}catch(e){}$('#auth').classList.remove('on');boot()}
-function signOut(expired){if(TK&&!expired)api('logout').catch(()=>{});TK=null;WHO='';VER=0;try{localStorage.removeItem(AK);localStorage.removeItem(LK)}catch(e){}S=mig(blank());render();authView('email');if(expired)toast('انتهت الجلسة، ادخل مرة أخرى')}
-async function boot(){instMaybe();let c=null;try{c=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
+function signedIn(t,who){TK=t;WHO=who;kSet();try{localStorage.setItem(AK,JSON.stringify({t,who}))}catch(e){}$('#auth').classList.remove('on');boot()}
+function signOut(expired){if(PUSHON&&!expired)pushOff();if(TK&&!expired)api('logout').catch(()=>{});TK=null;WHO='';VER=0;kSet();try{localStorage.removeItem(AK);localStorage.removeItem(LK)}catch(e){}S=mig(blank());render();authView('email');if(expired)toast('انتهت الجلسة، ادخل مرة أخرى')}
+async function boot(){instMaybe();kSet();pushSync();let c=null;try{c=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
   if(c&&c.who===WHO&&c.S){S=mig(c.S);VER=c.ver||0}else{S=mig(blank());VER=0}storeNote();render();
   try{const j=await api('load');if(j.ok===false)return;if(j.data&&(j.ver||0)>=VER){S=mig(j.data);VER=j.ver;try{localStorage.setItem(LK,JSON.stringify({who:WHO,ver:VER,S}))}catch(e){}if(!W)render()}else if(!j.data&&c&&c.who===WHO){push()}storeNote()}
   catch(e){$('#store').textContent='غير متصل'}}
 S=mig(blank());render();go(location.hash.slice(1));
-fetch(GAS).then(r=>r.json()).then(j=>{GEM=!!(j&&j.gemini);sample=GEM?{}:null}).catch(()=>{});
+fetch(GAS).then(r=>r.json()).then(j=>{GEM=!!(j&&j.gemini);PUSHKEY=j&&j.push||null;sample=GEM?{}:null}).catch(()=>{});
 (()=>{let a=null;try{a=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){}if(a&&a.t){TK=a.t;WHO=a.who||'';boot()}else authView('email')})();
 
 }
